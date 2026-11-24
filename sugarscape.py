@@ -431,7 +431,10 @@ class Sugarscape:
     def doCreatureTimestep(self):
         deadCreatures = []
         for creature in self.creatures:
+            creature.doAging()
             if creature.shouldSurvive() == False:
+                creature.doDeath()
+            if creature.isAlive() == False:
                 deadCreatures.append(creature)
 
         birthCells = []
