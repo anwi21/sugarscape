@@ -1942,6 +1942,7 @@ if __name__ == "__main__":
                      "agentUniversalSugar": [0,0],
                      "agentVision": [1, 6],
                      "agentVisionMode": "cardinal",
+                     "creatureMaxAge": [-1,-1],
                      "debugMode": ["none"],
                      "diseaseAggressionPenalty": [0, 0],
                      "diseaseFertilityPenalty": [0, 0],
