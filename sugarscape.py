@@ -146,11 +146,18 @@ class Sugarscape:
     def addCreature(self, cell):
         if cell is None or cell.agent is not None or cell.creature is not None:
             return
-        
+
+        # Age randomization for initialization
+        if len(self.creatureEndowments) == 0:
+            self.creatureEndowments = self.randomizeCreatureEndowments(1)
+
+        creatureConfiguration = self.creatureEndowments[self.creatureEndowmentIndex % len(self.creatureEndowments)]
+        self.creatureEndowmentIndex += 1
+
         creatureID = self.nextCreatureID
         self.nextCreatureID += 1
 
-        newCreature = creature.Creature(creatureID, cell, self.configuration)
+        newCreature = creature.Creature(creatureID, self.timestep, cell, creatureConfiguration)
         cell.creature = newCreature
         self.creatures.append(newCreature)
 

@@ -1,8 +1,14 @@
 class Creature:
-    def __init__(self, creatureID, cell, configuration):
+    def __init__(self, creatureID, birthday, cell, configuration):
         self.ID = creatureID
+        self.born = birthday
         self.cell = cell
         self.debug = cell.environment.sugarscape.debug
+
+        self.maxAge = configuration["maxAge"]
+        self.age = 0
+        self.alive = True
+
 
     def findCreatureNeighbors(self, cell=None):
         if cell is None:
