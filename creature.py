@@ -49,3 +49,9 @@ class Creature:
 
         # Exactly 3 neighboring creatures produces a new creature
         return self.findCreatureNeighbors(cell) == 3
+
+    def isAlive(self):
+        return self.alive
+
+    def doDeath(self):
+        self.alive = False
