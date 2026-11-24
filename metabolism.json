@@ -332,8 +332,8 @@
             0,
             0
         ],
-        "timesteps": 1000,
-        "startingCreatures": 200,
+        "timesteps": 500,
+        "startingCreatures": 500,
         "creatureMaxAge": [
             -1,
             -1
