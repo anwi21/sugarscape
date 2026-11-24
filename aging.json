@@ -325,7 +325,7 @@
         "neighborhoodMode": "vonNeumann",
         "profileMode": false,
         "screenshots": false,
-        "seed": -1,
+        "seed": 42,
         "startingAgents": 250,
         "startingDiseases": 50,
         "startingDiseasesPerAgent": [
