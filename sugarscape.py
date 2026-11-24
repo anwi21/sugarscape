@@ -297,6 +297,9 @@ class Sugarscape:
             cell.maxSugar = min(max(0, (cell.maxSugar + delta)), self.environment.globalMaxSugar)
 
     def configureCreatures(self, numCreatures):
+        if len(self.creatureEndowments) == 0:
+            self.creatureEndowments = self.randomizeCreatureEndowments(numCreatures)
+        
         emptyCells = []
 
         for i in range(self.environment.width):
