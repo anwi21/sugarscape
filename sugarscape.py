@@ -814,6 +814,44 @@ class Sugarscape:
             endowments.append(agentEndowment)
         return endowments
 
+    def randomizeCreatureEndowments(self, numCreatures):
+        configs = self.configuration
+        maxAge = configs["creatureMaxAge"]
+
+        configurations = {
+            "maxAge": {"endowments": [], "curr": maxAge[0],
+                       "min": maxAge[0], "max": maxAge[1]}
+        }
+
+        if self.creatureConfigHashes == None:
+            self.creatureConfigHashes = {}
+            for config in configurations.keys():
+                hashed = hashlib.md5(config.encode())
+                hashNum = int(hashed.hexdigest(), 16)
+                self.creatureConfigHashes[config] = hashNum
+
+        for i in range(numCreatures):
+            for config in configurations.values():
+                config["endowments"].append(config["curr"])
+                config["curr"] += 1
+                if config["curr"] > config["max"]:
+                    config["curr"] = config["min"]
+
+        randomNumberReset = random.getstate()
+        for config in configurations:
+            random.seed(self.creatureConfigHashes[config] + self.timestep)
+            random.shuffle(configurations[config]["endowments"])
+        random.setstate(randomNumberReset)
+
+        endowments = []
+        for i in range(numCreatures):
+            creatureEndowment = {}
+            for config in configurations:
+                creatureEndowment[config] = configurations[config]["endowments"].pop()
+            endowments.append(creatureEndowment)
+
+        return endowments
+
     def randomizeDiseaseEndowments(self, numDiseases):
         configs = self.configuration
         aggressionPenalty = configs["diseaseAggressionPenalty"]
