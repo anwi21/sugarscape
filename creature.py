@@ -19,8 +19,8 @@ class Creature:
         if cell.agent is not None or cell.creature is not None:
             return False
 
-        # Exactly 3 neighboring creatures produces a new creature
-        return self.findCreatureNeighbors(cell) == 3
+        # Exactly 3 neighboring creatures, all fertile
+        return self.findCreatureNeighbors(cell) == 3 and self.findCreatureNeighbors(cell, fertileOnly=True) == 3
 
     def collectResourcesAtCell(self):
         sugar = self.cell.sugar
@@ -51,7 +51,7 @@ class Creature:
     def doDeath(self):
         self.alive = False
 
-    def findCreatureNeighbors(self, cell=None):
+    def findCreatureNeighbors(self, cell=None, fertileOnly=False):
         if cell is None:
             cell = self.cell
 
@@ -72,9 +72,10 @@ class Creature:
         for neighborCell in neighborCells:
             if neighborCell is not None and neighborCell is not cell:
                 if neighborCell.creature is not None and neighborCell not in creatureNeighbors:
+                    if fertileOnly and not neighborCell.creature.fertile:
+                        continue
                     creatureNeighbors.append(neighborCell)
-
-
+                    
         return len(creatureNeighbors)
 
     def isAlive(self):

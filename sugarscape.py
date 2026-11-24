@@ -429,14 +429,18 @@ class Sugarscape:
         self.environment.findCellRanges()
 
     def doCreatureTimestep(self):
-        deadCreatures = []
+        # Age creatures and collect resources
         for creature in self.creatures:
             creature.doAging()
-            if creature.shouldSurvive() == False:
-                creature.doDeath()
-            if creature.isAlive() == False:
+            creature.doMetabolism()
+
+        # Determine which creatures will die
+        deadCreatures = []
+        for creature in self.creatures:
+            if creature.isAlive() == False or creature.shouldSurvive() == False:
                 deadCreatures.append(creature)
 
+        # Determine where new creatures will be born
         birthCells = []
         if len(self.creatures) > 0:
             for i in range(self.environment.width):
@@ -447,10 +451,11 @@ class Sugarscape:
 
         # Remove creatures that did not survive
         for creature in deadCreatures:
+            creature.doDeath()
             creature.cell.creature = None
             self.creatures.remove(creature)
 
-        # Create new creatures in eligible cells
+        # Create new creatures
         for cell in birthCells:
             self.addCreature(cell)
 
