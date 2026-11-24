@@ -9,6 +9,9 @@ class Creature:
         self.age = 0
         self.alive = True
 
+        self.sugarMetabolism = configuration["sugarMetabolism"]
+        self.spiceMetabolism = configuration["spiceMetabolism"]
+
 
     def findCreatureNeighbors(self, cell=None):
         if cell is None:

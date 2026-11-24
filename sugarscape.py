@@ -830,11 +830,13 @@ class Sugarscape:
     def randomizeCreatureEndowments(self, numCreatures):
         configs = self.configuration
         maxAge = configs["creatureMaxAge"]
+        sugarMetabolism = configs["creatureSugarMetabolism"]
+        spiceMetabolism = configs["creatureSpiceMetabolism"]
 
-        configurations = {
-            "maxAge": {"endowments": [], "curr": maxAge[0],
-                       "min": maxAge[0], "max": maxAge[1]}
-        }
+        configurations = {"maxAge": {"endowments": [], "curr": maxAge[0],"min": maxAge[0], "max": maxAge[1]},
+                          "sugarMetabolism": {"endowments": [], "curr": sugarMetabolism[0],"min": sugarMetabolism[0], "max": sugarMetabolism[1]},
+                          "spiceMetabolism": {"endowments": [], "curr": spiceMetabolism[0],"min": spiceMetabolism[0], "max": spiceMetabolism[1]}
+                        }
 
         if self.creatureConfigHashes == None:
             self.creatureConfigHashes = {}
@@ -1997,6 +1999,8 @@ if __name__ == "__main__":
                      "agentVision": [1, 6],
                      "agentVisionMode": "cardinal",
                      "creatureMaxAge": [-1,-1],
+                     "creatureSugarMetabolism": [0,0],
+                     "creatureSpiceMetabolism": [0,0],
                      "debugMode": ["none"],
                      "diseaseAggressionPenalty": [0, 0],
                      "diseaseFertilityPenalty": [0, 0],
