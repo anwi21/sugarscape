@@ -19,6 +19,7 @@ import sys
 class Sugarscape:
     def __init__(self, configuration):
         self.agentConfigHashes = None
+        self.creatureConfigHashes = None
         self.diseaseConfigHashes = None
         self.configuration = configuration
         self.maxTimestep = configuration["timesteps"]
@@ -61,6 +62,8 @@ class Sugarscape:
         self.agentEndowments = []
         self.agentLeader = None
         self.agents = []
+        self.creatureEndowmentIndex = 0
+        self.creatureEndowments = []
         self.creatures = []
         self.bornAgents = []
         self.deadAgents = []
