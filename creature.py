@@ -50,8 +50,17 @@ class Creature:
         # Exactly 3 neighboring creatures produces a new creature
         return self.findCreatureNeighbors(cell) == 3
 
-    def isAlive(self):
-        return self.alive
+    def doAging(self):
+        if self.isAlive() == False:
+            return
+
+        self.age += 1
+
+        if self.age >= self.maxAge and self.maxAge != -1:
+            self.doDeath()
 
     def doDeath(self):
         self.alive = False
+
+    def isAlive(self):
+        return self.alive
