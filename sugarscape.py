@@ -835,6 +835,8 @@ class Sugarscape:
     def randomizeCreatureEndowments(self, numCreatures):
         configs = self.configuration
         maxAge = configs["creatureMaxAge"]
+        if maxAge == [-1, -1]:
+            maxAge = [configs["timesteps"] + 1, configs["timesteps"] + 1]
         sugarMetabolism = configs["creatureSugarMetabolism"]
         spiceMetabolism = configs["creatureSpiceMetabolism"]
 
@@ -1651,6 +1653,7 @@ def verifyConfiguration(configuration):
     negativesAllowed += ["diseaseSpiceMetabolismPenalty", "diseaseSugarMetabolismPenalty", "diseaseTimeframe", "diseaseVisionPenalty"]
     negativesAllowed += ["environmentAgeistAbsoluteRanges", "environmentAgeistRelativeRange", "environmentEquator", "environmentPollutionDiffusionTimeframe", "environmentPollutionTimeframe", "environmentMaxSpice", "environmentMaxSugar"]
     negativesAllowed += ["interfaceHeight", "interfaceWidth", "seed", "timesteps"]
+    negativesAllowed += ["creatureMaxAge"]
     timeframes = ["diseaseTimeframe", "environmentPollutionDiffusionTimeframe", "environmentPollutionTimeframe"]
     negativeFlag = 0
     for configName, configValue in configuration.items():
