@@ -66,11 +66,12 @@ def createConfigurations(config, path, mode="json"):
     return configs
 
 def generateSeeds(config):
+    rng = random.Random(42)
     seeds = []
     for i in range(config["numSeeds"]):
-        seed = random.randint(0, sys.maxsize)
+        seed = rng.randint(0, sys.maxsize)
         while seed in seeds:
-            seed = random.randint(0, sys.maxsize)
+            seed = rng.randint(0, sys.maxsize)
         seeds.append(seed)
     return seeds
 
@@ -102,7 +103,7 @@ def getJobsToDo(config, path):
             else:
                 lastEntry = list(csv.DictReader(logFile))[-1]
             logFile.close()
-            if int(lastEntry["timestep"]) == int(rawConf["timesteps"]) or int(lastEntry["population"]) == 0:
+            if int(lastEntry["timestep"]) == int(rawConf["timesteps"]) or (int(lastEntry["population"]) == 0 and int(lastEntry.get("creaturePopulation", 0)) == 0 and not rawConf.get("keepAlivePostExtinction", False)):
                 completedRuns.append(config)
             else:
                 os.remove(log)
