@@ -95,8 +95,10 @@ class Sugarscape:
                              "sickAgents": 0, "carryingCapacity": 0, "meanDeathsPercentage": 0, "sickAgentsPercentage": 0, "meanSelfishness": 0,
                              "diseaseEffectiveReproductionRate": 0, "diseaseIncidence": 0, "diseasePrevalence": 0, "agentLastMoveOptimalityPercentage": 0, "meanNeighbors": 0,
                              "meanMoveRank": 0, "meanMoveDifferenceFromOptimal": 0, "meanValidMoves": 0, "totalHappiness": 0, "loanVolume": 0,
-                             "meanAgeismFactor": 0, "meanRacismFactor": 0, "meanSexismFactor": 0, "moveSpace": 0
-                             }
+                             "meanAgeismFactor": 0, "meanRacismFactor": 0, "meanSexismFactor": 0, "moveSpace": 0,
+                             "creaturePopulation": 0, "creatureBirths": 0, "creatureDeaths": 0,
+                             "creatureMeanAge": 0, "creatureFertilePopulation": 0
+                            }
         self.graphStats = {"ageBins": [], "sugarBins": [], "spiceBins": [], "lorenzCurvePoints": [], "meanTribeTags": [],
                            "maxSugar": 0, "maxSpice": 0, "maxWealth": 0}
         self.log = open(configuration["logfile"], 'a') if configuration["logfile"] != None else None
@@ -449,6 +451,9 @@ class Sugarscape:
                     if self.creatures[0].canReproduce(cell):
                         birthCells.append(cell)
 
+        self.runtimeStats["creatureBirths"] = len(birthCells)
+        self.runtimeStats["creatureDeaths"] = len(deadCreatures)
+        
         # Remove creatures that did not survive
         for creature in deadCreatures:
             creature.doDeath()
@@ -466,7 +471,7 @@ class Sugarscape:
         if "all" in self.debug or "sugarscape" in self.debug:
             print(f"Timestep: {self.timestep}\nLiving Agents: {len(self.agents)}")
         self.timestep += 1
-        if self.end == True or (len(self.agents) == 0 and self.keepAlive == False):
+        if self.end == True or (len(self.agents) == 0 and len(self.creatures) == 0 and self.keepAlive == False):
             self.toggleEnd()
         else:
             self.environment.doTimestep(self.timestep)
@@ -486,7 +491,7 @@ class Sugarscape:
                 self.updateGraphStats()
                 self.gui.doTimestep()
             # If final timestep, do not write to log to cleanly close JSON array log structure
-            if self.timestep != self.maxTimestep and len(self.agents) > 0:
+            if self.timestep != self.maxTimestep and (len(self.agents) > 0 or len(self.creatures) > 0):
                 self.writeToLog(self.log)
                 # Start recording agent actions only after agents have started acting
                 if self.timestep == 1:
@@ -986,7 +991,7 @@ class Sugarscape:
         timesteps = timesteps - self.timestep
         screenshots = 0
         while t <= timesteps:
-            if len(self.agents) == 0 and self.keepAlive == False:
+            if len(self.agents) == 0 and len(self.creatures) == 0 and self.keepAlive == False:
                 break
             if self.configuration["screenshots"] == True and self.configuration["headlessMode"] == False:
                 self.gui.canvas.postscript(file=f"screenshot{screenshots}.ps", colormode="color")
@@ -1118,6 +1123,16 @@ class Sugarscape:
             self.updateRuntimeStatsPerGroup(self.experimentalGroup)
             self.updateRuntimeStatsPerGroup(self.experimentalGroup, notInGroup=True)
         self.updateRuntimeStatsPerGroup()
+
+        # log creature stats
+        self.runtimeStats["creaturePopulation"] = len(self.creatures)
+        self.runtimeStats["creatureFertilePopulation"] = sum(1 for creature in self.creatures if creature.fertile)
+
+        if len(self.creatures) > 0:
+            self.runtimeStats["creatureMeanAge"] = sum(
+                creature.age for creature in self.creatures) / len(self.creatures)
+        else:
+            self.runtimeStats["creatureMeanAge"] = 0
 
     def updateRuntimeStatsPerGroup(self, group=None, notInGroup=False):
         meanAge = 0
