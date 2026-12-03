@@ -6,10 +6,12 @@ import os
 import random
 import sys
 import time
+import subprocess
 
 def createConfigurations(config, path, mode="json"):
     configs = getJobsToDo(config, path)
-    if len(configs) == 0:
+    existingConfigs = any(filename.endswith(".config")for filename in os.listdir(path))
+    if len(configs) == 0 and not existingConfigs:
         print("Generating new configurations for random seeds.")
         if path[-1] != '/':
             path = path + '/'
@@ -169,11 +171,15 @@ def printProgress(lastJob, jobsFinished, totalJobs, jobLength, decimals=2):
     print(f"\r{printString}", end='\r')
 
 def runSimulation(configFile, pythonAlias, jobNumber, totalJobs, count, printFileLength):
-    os.system(f"{pythonAlias} ../sugarscape.py --conf {configFile} &> /dev/null")
+    subprocess.run([pythonAlias, "../sugarscape.py", "--conf", configFile], check=True)
     count.value += 1
     printProgress(configFile, count.value, totalJobs, printFileLength)
 
 def runSimulations(config, configFiles):
+    if len(configFiles) == 0:
+        print("No jobs to run.")
+        return
+
     dataOpts = config["dataCollectionOptions"]
     pythonAlias = dataOpts["pythonAlias"]
     totalSimJobs = len(configFiles)
@@ -185,14 +191,9 @@ def runSimulations(config, configFiles):
     pool = multiprocessing.Pool(processes = dataOpts["numParallelSimJobs"])
     results = [pool.apply_async(runSimulation, args=(configFile, pythonAlias, i + 1, totalSimJobs, counter, printFileLength)) for i, configFile in enumerate(configFiles)]
 
-    # Wait for jobs to finish
-    while len(results) > 0:
-        waitingResults = []
-        for result in results:
-            ready = result.ready()
-            if ready == False:
-                waitingResults.append(result)
-        results = waitingResults
+    # Wait for jobs to finish and check for errors
+    for result in results:
+        result.get()
 
     # Clean up job pool
     pool.close()
