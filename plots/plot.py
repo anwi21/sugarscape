@@ -31,8 +31,14 @@ def findMeans(dataset, totalTimesteps, parameter=None, parameterRange=None):
                 if column not in dataset[model]["aggregates"]:
                     dataset[model]["aggregates"][column] = [0 for j in meanRange]
                     dataset[model]["standardDeviations"][column] = [0 for j in meanRange]
-                dataset[model]["standardDeviations"][column][i] = statistics.stdev(dataset[model]["metrics"][column][i]) if len(dataset[model]["metrics"][column][i]) > 1 else 0
-                dataset[model]["aggregates"][column][i] = sum(dataset[model]["metrics"][column][i]) / dataset[model]["runs"]
+                values = dataset[model]["metrics"][column][i]
+
+                if len(values) == 0:
+                    dataset[model]["aggregates"][column][i] = math.nan
+                    dataset[model]["standardDeviations"][column][i] = math.nan
+                else:
+                    dataset[model]["aggregates"][column][i] = statistics.mean(values)
+                    dataset[model]["standardDeviations"][column][i] = statistics.stdev(values) if len(values) > 1 else 0
     return dataset
 
 def findMedians(dataset, totalTimesteps, parameter=None, parameterRange=None):
@@ -71,6 +77,18 @@ def generatePlots(config, models, totalTimesteps, dataset, statistic, experiment
     if plotType == "box":
         generatePlot = generateBoxPlot
 
+    if "creaturePopulation" in config["plots"]:
+        print(f"Generating {statistic} creature population plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_creature_population.pdf", "creaturePopulation", f"{titleStatistic} Creature Population", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
+    if "creatureBirths" in config["plots"]:
+        print(f"Generating {statistic} creature births plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_creature_births.pdf", "creatureBirths", f"{titleStatistic} Creature Births", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
+    if "creatureDeaths" in config["plots"]:
+        print(f"Generating {statistic} creature deaths plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_creature_deaths.pdf", "creatureDeaths", f"{titleStatistic} Creature Deaths", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
+    if "environmentWealth" in config["plots"]:
+        print(f"Generating {statistic} environment wealth plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_environment_wealth.pdf", "environmentWealthTotal", f"{titleStatistic} Environment Wealth", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
     if "conflictHappiness" in config["plots"]:
         print(f"Generating {statistic} conflict happiness plot")
         generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_conflict_happiness.pdf", "meanConflictHappiness", f"{titleStatistic} Conflict Happiness", "center right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
@@ -92,6 +110,15 @@ def generatePlots(config, models, totalTimesteps, dataset, statistic, experiment
     if "lifeExpectancy" in config["plots"]:
         print(f"Generating {statistic} life expectancy plot")
         generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_life_expectancy.pdf", "meanAgeAtDeath", f"{titleStatistic} Life Expectancy", "lower right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
+    if "moveRank" in config["plots"]:
+        print(f"Generating {statistic} move rank plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_move_rank.pdf", "meanMoveRank", f"{titleStatistic} Move Rank", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
+    if "moveDifferenceFromOptimal" in config["plots"]:
+        print(f"Generating {statistic} move difference from optimal plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_move_difference_from_optimal.pdf", "meanMoveDifferenceFromOptimal", f"{titleStatistic} Move Difference From Optimal", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
+    if "neighbors" in config["plots"]:
+        print(f"Generating {statistic} neighbors plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_neighbors.pdf", "meanNeighbors", f"{titleStatistic} Neighbors", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
     if "population" in config["plots"]:
         print(f"Generating {statistic} population plot")
         generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_population.pdf", "population", f"{titleStatistic} Population", "lower right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
@@ -104,6 +131,9 @@ def generatePlots(config, models, totalTimesteps, dataset, statistic, experiment
     if "socialHappiness" in config["plots"]:
         print(f"Generating {statistic} social happiness plot")
         generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_social_happiness.pdf", "meanSocialHappiness", f"{titleStatistic} Social Happiness", "center right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
+    if "survivingSocieties" in config["plots"]:
+        print(f"Generating {statistic} society survival plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_society_survival.pdf", "survivingSocieties", "Proportion of Surviving Societies", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
     if "totalWealth" in config["plots"]:
         print(f"Generating {statistic} total wealth plot")
         generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_wealth.pdf", "agentWealthTotal", f"{titleStatistic} Total Wealth", "center right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
@@ -113,6 +143,9 @@ def generatePlots(config, models, totalTimesteps, dataset, statistic, experiment
     if "ttl" in config["plots"]:
         print(f"Generating {statistic} time to live plot")
         generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_ttl.pdf", "agentMeanTimeToLive", f"{titleStatistic} Time to Live", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
+    if "validMoves" in config["plots"]:
+        print(f"Generating {statistic} valid moves plot")
+        generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_valid_moves.pdf", "meanValidMoves", f"{titleStatistic} Valid Moves", "upper right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
     if "wealth" in config["plots"]:
         print(f"Generating {statistic} wealth plot")
         generatePlot(models, dataset, totalTimesteps, statistic, f"{statistic}_wealth.pdf", "meanWealth", f"{titleStatistic} Wealth", "center right", percentage=False, experimentalGroup=experimentalGroup, plotGroups=plotGroups, fill=fill, parameter=parameter, parameterRange=parameterRange, parameterPercentage=parameterPercentage)
@@ -281,6 +314,20 @@ def generateLinePlot(models, dataset, totalTimesteps, statistic, outfile, column
     figure.savefig(outfile, format="pdf", bbox_inches="tight")
 
 def parseDataset(path, dataset, totalTimesteps, statistic, skipExtinct=False, parameter=None, parameterRange=None, plotType="line"):
+
+    agentMeanMetrics = [
+        "meanValidMoves",
+        "meanMoveRank",
+        "meanMoveDifferenceFromOptimal",
+        "agentLastMoveOptimalityPercentage",
+        "meanNeighbors",
+        "meanWealth",
+        "meanHappiness",
+        "giniCoefficient",
+        "agentMeanTimeToLive",
+        "sickAgentsPercentage"
+    ]
+    
     encodedDir = os.fsencode(path)
     files = [f for f in os.listdir(encodedDir) if os.fsdecode(f).endswith("json") or os.fsdecode(f).endswith(".csv")]
     printFileLength = len(max(files, key=len))
@@ -337,6 +384,21 @@ def parseDataset(path, dataset, totalTimesteps, statistic, skipExtinct=False, pa
                 dataset[model][parameter][paramString]["better"] += 1
         dataset[model]["runs"] += 1
 
+        if parameter == None and plotType == "line":
+            lastTimestep = int(rawData[-1]["timestep"])
+
+            if int(rawData[-1]["population"]) == 0 and int(rawData[-1].get("creaturePopulation", 0)) == 0:
+                for timestep in range(lastTimestep + 1, totalTimesteps + 1):
+                    rawData.append({
+                        "timestep": timestep,
+                        "population": 0,
+                        "creaturePopulation": 0,
+                        "creatureBirths": 0,
+                        "creatureDeaths": 0,
+                        "tradeVolume": 0,
+                        "agentWealthTotal": 0
+                })
+
         if paramPresent == True:
             i = len(rawData) - 1
             item = rawData[i]
@@ -345,7 +407,7 @@ def parseDataset(path, dataset, totalTimesteps, statistic, skipExtinct=False, pa
                 item = rawData[i]
             for entry in item:
                 if entry in ["agentWealths", "agentTimesToLive", "agentTimesToLiveAgeLimited", "agentTotalMetabolism"]:
-                        continue
+                    continue
                 if entry not in dataset[model]["metrics"]:
                     dataset[model]["metrics"][entry] = [[] for j in datasetRange]
                 if item[entry] == "None":
@@ -367,6 +429,7 @@ def parseDataset(path, dataset, totalTimesteps, statistic, skipExtinct=False, pa
                 for item in rawData:
                     if int(item["timestep"]) > totalTimesteps:
                         break
+                    item["survivingSocieties"] = 1 if int(item["population"]) > 0 else 0
                     if int(item["timestep"]) > dataset[model]["timesteps"]:
                         dataset[model]["timesteps"] += 1
 
@@ -375,6 +438,8 @@ def parseDataset(path, dataset, totalTimesteps, statistic, skipExtinct=False, pa
                             continue
                         if entry not in dataset[model]["metrics"]:
                             dataset[model]["metrics"][entry] = [[] for j in datasetRange]
+                        if entry in agentMeanMetrics and int(item["population"]) == 0:
+                            continue
                         if item[entry] == "None":
                             item[entry] = 0
                         dataset[model]["metrics"][entry][i - 1].append(float(item[entry]))
