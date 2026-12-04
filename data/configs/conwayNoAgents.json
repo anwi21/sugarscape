@@ -14,15 +14,10 @@
         "plotFill": false,
         "plotGroups": false,
         "plots": [
-            "deaths",
-            "giniCoefficient",
-            "happiness",
-            "lifeExpectancy",
-            "population",
-            "sickness",
-            "tradeVolume",
-            "ttl",
-            "wealth"
+            "creaturePopulation",
+            "creatureBirths",
+            "creatureDeaths",
+            "environmentWealth"
         ],
         "plotStatistic": "mean",
         "plotTimesteps": 500,
